@@ -1,1 +1,5 @@
-streamlit\nnumpy\ntensorflow\nPillow\n
+streamlit
+numpy
+tensorflow
+Pillow
+huggingface_hub
