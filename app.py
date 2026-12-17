@@ -3,22 +3,30 @@ import streamlit as st
 import numpy as np
 import tensorflow as tf
 from PIL import Image
+from huggingface_hub import hf_hub_download
 
-model = tf.keras.models.load_model('oil_model_v2.h5')
+st.title("Oil Detection App")
+st.write("Upload a seismic image to check for oil")
 
-st.title("🛢️ Oil Detection App")
-st.write("Seismic image upload karo")
+# Download model from Hugging Face
+model_path = hf_hub_download(
+    repo_id="aryan-iit-kgp/OIL-DETECTION-MODEL",
+    filename="oil_model_v2.h5"
+)
+model = tf.keras.models.load_model(model_path)
 
-uploaded = st.file_uploader("Image choose karo", type=["jpg","png","jpeg"])
+uploaded_file = st.file_uploader("Choose an image", type=["jpg", "png", "jpeg"])
 
-if uploaded:
-    img = Image.open(uploaded).convert('RGB').resize((224,224))
-    st.image(img, caption="Uploaded Image")
-    arr = np.array(img) / 255.0
-    arr = np.expand_dims(arr, axis=0)
-    pred = model.predict(arr)[0][0]
-    
-    if pred > 0.5:
-        st.success(f"✅ OIL MILA! Confidence: {pred*100:.1f}%")
+if uploaded_file is not None:
+    image = Image.open(uploaded_file).convert('RGB').resize((224, 224))
+    st.image(image, caption="Uploaded Image")
+
+    img_array = np.array(image) / 255.0
+    img_array = np.expand_dims(img_array, axis=0)
+
+    prediction = model.predict(img_array)[0][0]
+
+    if prediction > 0.5:
+        st.success(f"OIL FOUND! Confidence: {prediction*100:.1f}%")
     else:
-        st.error(f"❌ OIL NAHI MILA! Confidence: {(1-pred)*100:.1f}%")
+        st.error(f"NO OIL FOUND! Confidence: {(1-prediction)*100:.1f}%")
