@@ -3,6 +3,5 @@ numpy
 tensorflow
 Pillow
 huggingface_hub
-opencv-python-headless
-torch
-transformers
+
+
