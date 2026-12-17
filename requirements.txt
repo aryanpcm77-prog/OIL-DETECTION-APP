@@ -1,0 +1,1 @@
+streamlit\nnumpy\ntensorflow\nPillow\n
